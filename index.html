@@ -19,7 +19,16 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
       margin: 0 auto;
     }
-  </style>
+ /* إصلاح تقطيع وتداخل الحروف العربية في ملف PDF */
+.arabic-doc, .arabic-doc * {
+  font-family: Tahoma, Arial, sans-serif !important;
+  letter-spacing: 0px !important;
+  word-spacing: normal !important;
+  text-align: right !important;
+}
+.arabic-doc h1, .arabic-doc h2, .arabic-doc .text-center {
+  text-align: center !important;
+} </style>
 </head>
 <body class="text-gray-800 antialiased">
 
