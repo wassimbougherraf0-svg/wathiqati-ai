@@ -34,7 +34,7 @@ module.exports = async function handler(req, res) {
    - اختم في الأسفل بعبارة "${lang === 'ar' ? 'إمضاء المعني' : 'Signature de l’intéressé(e)'}".
 4. إذا كانت الوثيقة سيرة ذاتية (CV):
    - صممها بهيكل HTML أنيق ومنظم بأقسام واضحة: المعلومات الشخصية، الهدف المهني، المؤهلات العلمية، الخبرات والتربصات، المهارات، واللغات.
-5. استعمل تنسيقات Tailwind CSS أو Inline CSS بسيطة وواضحة للطباعة باللون الأسود على خلفية بيضاء.
+5. استعمل تنسيقات Inline CSS بسيطة وواضحة للطباعة باللون الأسود على خلفية بيضاء.
 `;
 
     const userPrompt = `
@@ -46,9 +46,9 @@ module.exports = async function handler(req, res) {
 - التفاصيل والمعطيات الإضافية: ${details}
 `;
 
-    const models = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'];
+    const models = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-flash-latest'];
     let generatedHtml = null;
-    let lastError = null;
+    let errors = [];
 
     for (const model of models) {
       const response = await fetch(
@@ -69,12 +69,12 @@ module.exports = async function handler(req, res) {
         generatedHtml = result.candidates[0].content.parts[0].text;
         break;
       } else {
-        lastError = result.error?.message || 'فشل الاتصال بنموذج الذكاء الاصطناعي';
+        errors.push(`${model}: ${result.error?.message || response.status}`);
       }
     }
 
     if (!generatedHtml) {
-      return res.status(500).json({ error: lastError });
+      return res.status(500).json({ error: errors.join(' | ') });
     }
 
     const cleanHtml = generatedHtml
